@@ -11,17 +11,18 @@ const documents = [
     id: 'document_001',
     title: 'THALASSA OBSERVATION',
     subtitle: 'Research Document 001',
+    waypoint: 'gate',
     text: `The structure appears to be much older than the surrounding geological formations.
 
 Its surface contains symbols that we cannot identify.
 
 The Gate remains inactive. For now, we will continue observing it.`,
-    waypoint: 'gate',
   },
   {
     id: 'document_014',
     title: 'SPATIAL ANOMALY',
     subtitle: 'Research Document 014',
+    waypoint: 'station',
     text: `Something is wrong with our measurements.
 
 The interior dimensions of the Gate do not match its exterior.
@@ -29,12 +30,12 @@ The interior dimensions of the Gate do not match its exterior.
 We have checked them repeatedly.
 
 The numbers remain impossible.`,
-    waypoint: 'station',
   },
   {
     id: 'document_027',
     title: 'PERSONAL ENTRY',
     subtitle: 'Researcher Journal 027',
+    waypoint: 'ruins',
     text: `I walked through the Gate yesterday.
 
 There was a hallway on the other side.
@@ -42,12 +43,12 @@ There was a hallway on the other side.
 I recognize it, but I have never seen it before.
 
 I don't think the Gate leads somewhere beneath the ocean.`,
-    waypoint: 'ruins',
   },
   {
     id: 'document_032',
     title: 'UNUSUAL SIGNAL',
     subtitle: 'Research Document 032',
+    waypoint: 'caves',
     text: `A signal has been detected beyond the Gate.
 
 It resembles our own equipment transmissions.
@@ -55,7 +56,6 @@ It resembles our own equipment transmissions.
 However, the signal appears to be coming from inside the research center.
 
 Nobody is transmitting.`,
-    waypoint: 'caves',
   },
 ];
 
@@ -69,7 +69,7 @@ export class LoreSystem {
     this.papers = [];
     this.collected = new Set();
 
-    this.interactionDistance = 5;
+    this.interactionDistance = 7;
     this.nearestPaper = null;
     this.isReading = false;
 
@@ -82,43 +82,45 @@ export class LoreSystem {
   createPaper(document, position) {
     const group = new THREE.Group();
 
-    const paperMaterial = new THREE.MeshStandardMaterial({
-      color: 0xc8c4ad,
-      roughness: 1,
+    // Bright paper so it remains visible underwater.
+    const paperMaterial = new THREE.MeshBasicMaterial({
+      color: 0xd8d3bd,
       side: THREE.DoubleSide,
     });
 
     const paper = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.85, 1.1),
+      new THREE.PlaneGeometry(0.95, 1.2),
       paperMaterial
     );
 
     group.add(paper);
 
+    // Printed lines.
     const lineMaterial = new THREE.MeshBasicMaterial({
-      color: 0x45483f,
+      color: 0x353a37,
       side: THREE.DoubleSide,
     });
 
     for (let i = 0; i < 5; i++) {
       const line = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.55, 0.012),
+        new THREE.PlaneGeometry(0.62, 0.018),
         lineMaterial
       );
 
-      line.position.set(0, 0.3 - i * 0.12, 0.008);
+      line.position.set(0, 0.32 - i * 0.12, 0.012);
       group.add(line);
     }
 
+    // Small research symbol.
     const symbol = new THREE.Mesh(
-      new THREE.RingGeometry(0.07, 0.1, 24),
+      new THREE.RingGeometry(0.075, 0.11, 24),
       new THREE.MeshBasicMaterial({
-        color: 0x555b55,
+        color: 0x303a3b,
         side: THREE.DoubleSide,
       })
     );
 
-    symbol.position.set(0, -0.35, 0.009);
+    symbol.position.set(0, -0.4, 0.014);
     group.add(symbol);
 
     group.position.copy(position);
@@ -129,7 +131,7 @@ export class LoreSystem {
       document,
       originalY: position.y,
       phase: Math.random() * Math.PI * 2,
-      originalPosition: position.clone(),
+      rotationSpeed: 0.12,
     });
   }
 
@@ -141,16 +143,20 @@ export class LoreSystem {
 
       if (!waypoint) {
         console.warn(
-          `ABYSSAL: Could not find waypoint for ${document.id}`
+          `ABYSSAL: Missing waypoint ${document.waypoint}`
         );
         continue;
       }
 
-      // Place each paper close to its landmark's travel destination.
-      const position = waypoint.pos.clone();
+      // Find the direction the player faces at this waypoint.
+      const direction = new THREE.Vector3()
+        .subVectors(waypoint.target, waypoint.pos)
+        .normalize();
 
-      position.x += 2;
-      position.z += 2;
+      // Place the paper directly in front of the travel viewpoint.
+      const position = waypoint.pos.clone().add(
+        direction.multiplyScalar(5)
+      );
 
       this.createPaper(document, position);
     }
@@ -168,7 +174,7 @@ export class LoreSystem {
         paper.originalY +
         Math.sin(elapsedTime * 1.2 + paper.phase) * 0.12;
 
-      // Keep the paper facing toward the player.
+      // Keep the paper facing the player.
       paper.group.lookAt(playerPosition);
 
       const distance = playerPosition.distanceTo(
@@ -197,7 +203,6 @@ export class LoreSystem {
     this.nearestPaper.group.visible = false;
 
     this.isReading = true;
-
     this.onRead(document);
   }
 
