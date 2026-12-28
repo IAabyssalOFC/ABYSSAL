@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#041c2a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23052a3c' stroke='%2367f2ff' stroke-width='3'/%3E%3Cpath d='M16 7v18M11 11h10M13 19h6' stroke='%2367f2ff' stroke-width='2'/%3E%3C/svg%3E">
+  <title>ABYSSAL — Underwater World</title>
+  <link rel="stylesheet" href="./src/ui.css">
+</head>
+<body>
+  <div id="visor-ui" aria-hidden="true">
+    <span class="visor-corner tl"></span>
+    <span class="visor-corner tr"></span>
+    <span class="visor-corner bl"></span>
+    <span class="visor-corner br"></span>
+    <span class="reticle"></span>
+  </div>
+
+  <div id="hud-root">
+    <header class="hud-panel brand-card">
+      <div class="brand-row">
+        <span class="brand-title">ABYSSAL</span>
+        <span class="env-badge">WORLD PREVIEW</span>
+      </div>
+      <div class="biome-name" id="biome-name">Sunlit Coral Gardens</div>
+      <div class="biome-sub" id="biome-sub">Epipelagic Reef Shelf</div>
+      <div class="mobile-telemetry">
+        <span id="m-depth">14.2m</span> · <span id="m-temp">25.6°C</span> · <span id="m-brg">N</span>
+      </div>
+    </header>
+
+    <div class="hud-panel compass-wrap">
+      <div class="compass-top"><span id="compass-brg">000° N</span><span id="compass-sites-count">0 / 8 sites logged</span></div>
+      <canvas id="compass-canvas" width="560" height="68"></canvas>
+    </div>
+
+    <nav class="hud-toolbar" aria-label="Dive tools">
+      <button id="btn-explore" class="tool-btn accent" type="button" title="Expedition sites & sonar map (M)">⌖ <span class="btn-label">Sites</span></button>
+      <button id="btn-sonar" class="tool-btn" type="button" title="Sonar pulse (E)" aria-label="Sonar pulse">◎</button>
+      <button id="btn-lamp" class="tool-btn" type="button" title="Dive light (F)" aria-label="Toggle dive light" aria-pressed="false">☀</button>
+      <button id="btn-audio" class="tool-btn" type="button" title="Toggle underwater audio" aria-label="Toggle sound" aria-pressed="false">♪</button>
+      <button id="btn-quality" class="tool-btn quality-btn" type="button" title="Cycle graphics quality" aria-label="Graphics quality"><span id="quality-label">AUTO</span></button>
+      <button id="btn-help" class="tool-btn" type="button" title="Controls & info (?)" aria-label="Controls">?</button>
+    </nav>
+
+    <section class="hud-panel dive-computer" aria-label="Dive telemetry">
+      <div class="dc-depth-row">
+        <div class="dc-depth"><span id="depth-val">14.2</span><small>M DEPTH</small></div>
+        <div class="dc-boost" id="zone-code">EPI</div>
+      </div>
+      <div class="dc-grid">
+        <div><span id="temp-val">25.8°</span><small>TEMP</small></div>
+        <div><span id="press-val">2.4</span><small>BAR</small></div>
+        <div><span id="speed-val">0.0</span><small>M/S</small></div>
+      </div>
+      <div class="dc-lightbar"><span class="lbl">SUNLIGHT</span><div class="bar-track"><div id="light-bar-fill"></div></div></div>
+    </section>
+
+    <div class="waypoint-dock" id="waypoint-dock" role="group" aria-label="Quick travel to landmarks"></div>
+
+    <div id="dive-hint" class="dive-hint">Click ocean to steer · <b>WASD</b> swim · <b>Space / C</b> up / down · <b>Shift</b> boost · <b>F</b> light · <b>E</b> sonar · <b>M</b> map</div>
+  </div>
+
+  <div id="welcome" class="welcome-card">
+    <div class="welcome-overline">ENVIRONMENT BUILD · SECTOR 07</div>
+    <h1>ABYSSAL</h1>
+    <p class="welcome-tagline">Descend from sunlit coral gardens into glowing kelp forests, flooded caverns, drowned cities, and the edge of an impossible trench.</p>
+    <div class="welcome-actions">
+      <button id="btn-dive" class="cta-btn" type="button">Begin Dive</button>
+      <button id="btn-freelook" class="ghost-btn" type="button">Free Look</button>
+    </div>
+    <div class="welcome-legend">
+      <div><kbd>W A S D</kbd> Swim</div>
+      <div><kbd>Mouse</kbd> Look around</div>
+      <div><kbd>Space</kbd> Ascend</div>
+      <div><kbd>C</kbd> Descend</div>
+      <div><kbd>Shift</kbd> Boost</div>
+      <div><kbd>F</kbd> Dive light</div>
+      <div><kbd>E</kbd> Sonar pulse</div>
+      <div><kbd>M</kbd> Sites &amp; map</div>
+      <div><kbd>1–8</kbd> Visit landmarks</div>
+    </div>
+    <div class="welcome-touch-note">On touch screens: left joystick swims, drag right side to look, ▲ ▼ buttons change depth.</div>
+  </div>
+
+  <div id="resume-pill-wrap" class="resume-pill-wrap hidden">
+    <button id="btn-resume" class="resume-pill" type="button">Click ocean to steer · drag to look</button>
+  </div>
+
+  <div id="toast-root" aria-live="polite"></div>
+
+  <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h2 id="map-title">Expedition Sonar Chart</h2>
+          <p>Pick a landmark or tap anywhere on the chart to dive there.</p>
+        </div>
+        <button id="btn-close-map" class="close-btn" type="button" aria-label="Close map">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="map-pane">
+          <canvas id="sonar-map" width="640" height="640" aria-label="Bathymetric map of the ocean world"></canvas>
+          <div class="map-scale"><span>Depth contours · 10 m</span><span id="map-coords">0, 0</span></div>
+        </div>
+        <div class="site-list" id="site-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-quality-modal" class="ghost-btn foot-btn" type="button">Graphics: Auto</button>
+        <span class="modal-foot-hint">Keyboard: <b>1–8</b> landmarks · <b>WASD</b> swim · <b>F</b> light · <b>E</b> sonar</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-sheet help-sheet">
+      <div class="modal-head">
+        <div>
+          <h2 id="help-title">Diver Controls</h2>
+          <p>This build focuses on the ocean world — free swimming, lighting, biomes, and exploration.</p>
+        </div>
+        <button id="btn-close-help" class="close-btn" type="button" aria-label="Close help">✕</button>
+      </div>
+      <div class="help-grid">
+        <div><kbd>W A S D</kbd><span>Swim relative to view</span></div>
+        <div><kbd>Mouse</kbd><span>Look (click water to lock cursor)</span></div>
+        <div><kbd>Space / C</kbd><span>Ascend / descend</span></div>
+        <div><kbd>Shift</kbd><span>Swim boost</span></div>
+        <div><kbd>F</kbd><span>Toggle dive light</span></div>
+        <div><kbd>E</kbd><span>Sonar pulse</span></div>
+        <div><kbd>M</kbd><span>Sites &amp; sonar chart</span></div>
+        <div><kbd>1 – 8</kbd><span>Fast-travel to landmarks</span></div>
+        <div><kbd>Esc</kbd><span>Release cursor / close panels</span></div>
+      </div>
+      <p class="help-note">Tip: descend below 60 m or enter a cave to experience the dive light in the dark. Quality <b>Low</b> disables bloom and thins flora for Chromebooks and integrated GPUs.</p>
+    </div>
+  </div>
+
+  <div id="touch-ui" class="hidden" aria-label="Touch swim controls">
+    <div id="joystick-zone" aria-label="Swim joystick">
+      <div id="joystick-base"><div id="joystick-thumb"></div></div>
+    </div>
+    <div class="touch-actions">
+      <button id="touch-up" class="touch-btn" type="button" aria-label="Ascend">▲</button>
+      <button id="touch-down" class="touch-btn" type="button" aria-label="Descend">▼</button>
+      <div class="touch-actions-row">
+        <button id="touch-lamp" class="touch-btn small" type="button" aria-label="Toggle dive light">☀</button>
+        <button id="touch-boost" class="touch-btn small" type="button" aria-label="Hold to boost">≫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teleport-veil"></div>
+
+  <script type="module" src="./src/scene.js"></script>
+</body>
+</html>
