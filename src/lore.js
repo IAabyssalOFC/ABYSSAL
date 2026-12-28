@@ -3,61 +3,195 @@ import * as THREE from 'three';
 import { WAYPOINTS } from './layout.js';
 
 // ==========================================
-// ABYSSAL - LORE & RESEARCH DOCUMENT SYSTEM
+// ABYSSAL - RESEARCH DOCUMENT SYSTEM
 // ==========================================
 
 const documents = [
   {
     id: 'document_001',
     title: 'THALASSA OBSERVATION',
-    subtitle: 'Research Document 001',
+    subtitle: 'RESEARCH DIVISION // DOCUMENT 001',
+    date: '14.08.1987',
+    text: `The structure appears to be considerably older than the surrounding geological formations.
+
+Its surface contains symbols that do not correspond to any known writing system.
+
+No visible entrance has been identified.
+
+The Gate remains inactive. Observation will continue.`,
     waypoint: 'gate',
-    text: `The structure appears to be much older than the surrounding geological formations.
-
-Its surface contains symbols that we cannot identify.
-
-The Gate remains inactive. For now, we will continue observing it.`,
   },
   {
     id: 'document_014',
     title: 'SPATIAL ANOMALY',
-    subtitle: 'Research Document 014',
+    subtitle: 'GEOMETRY DEPARTMENT // DOCUMENT 014',
+    date: '22.09.1987',
+    text: `Today's measurements have produced another discrepancy.
+
+The interior dimensions of the structure do not match its exterior dimensions.
+
+The equipment has been recalibrated twice.
+
+The results remain unchanged.
+
+I have requested that the measurements not be entered into the public report.`,
     waypoint: 'station',
-    text: `Something is wrong with our measurements.
-
-The interior dimensions of the Gate do not match its exterior.
-
-We have checked them repeatedly.
-
-The numbers remain impossible.`,
   },
   {
     id: 'document_027',
-    title: 'PERSONAL ENTRY',
-    subtitle: 'Researcher Journal 027',
-    waypoint: 'ruins',
-    text: `I walked through the Gate yesterday.
+    title: 'PERSONAL FIELD ENTRY',
+    subtitle: 'PRIVATE JOURNAL // ENTRY 027',
+    date: '03.11.1987',
+    text: `I crossed the threshold yesterday.
 
 There was a hallway on the other side.
 
-I recognize it, but I have never seen it before.
+I knew the arrangement of the doors. I knew the lights. I even recognized the stains on the walls.
 
-I don't think the Gate leads somewhere beneath the ocean.`,
+But I have never been in that place.
+
+I did not tell the others.
+
+I am beginning to think the structure is showing us something.`,
+    waypoint: 'ruins',
   },
   {
     id: 'document_032',
     title: 'UNUSUAL SIGNAL',
-    subtitle: 'Research Document 032',
+    subtitle: 'SIGNAL ANALYSIS // DOCUMENT 032',
+    date: '19.11.1987',
+    text: `A transmission was detected beyond the Gate.
+
+The signal matches the frequency used by our own research equipment.
+
+This should not be possible.
+
+The source appears to be inside the research facility.
+
+All communication equipment has been disconnected.
+
+The signal is still present.`,
     waypoint: 'caves',
-    text: `A signal has been detected beyond the Gate.
-
-It resembles our own equipment transmissions.
-
-However, the signal appears to be coming from inside the research center.
-
-Nobody is transmitting.`,
   },
 ];
+
+// ==========================================
+// DOCUMENT TEXTURE
+// ==========================================
+
+function createPaperTexture(document) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 660;
+
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#c9bd99';
+  ctx.fillRect(0, 0, 512, 660);
+
+  // Paper grain and discoloration
+  for (let i = 0; i < 12000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 660;
+    const alpha = Math.random() * 0.09;
+
+    ctx.fillStyle = Math.random() > 0.5
+      ? `rgba(65,48,27,${alpha})`
+      : `rgba(255,245,210,${alpha})`;
+
+    ctx.fillRect(x, y, 1 + Math.random() * 3, 1);
+  }
+
+  // Aged edges
+  const edge = ctx.createRadialGradient(
+    256, 330, 180,
+    256, 330, 420
+  );
+
+  edge.addColorStop(0, 'rgba(0,0,0,0)');
+  edge.addColorStop(1, 'rgba(65,43,20,0.38)');
+
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, 512, 660);
+
+  // Header
+  ctx.fillStyle = '#454337';
+  ctx.font = 'bold 17px monospace';
+  ctx.fillText('KRONOS-7 RESEARCH FACILITY', 35, 42);
+
+  ctx.font = '12px monospace';
+  ctx.fillText(document.subtitle, 35, 65);
+  ctx.fillText(document.date, 35, 85);
+
+  ctx.strokeStyle = 'rgba(55,48,35,0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(35, 105);
+  ctx.lineTo(477, 105);
+  ctx.stroke();
+
+  // Document title
+  ctx.font = 'bold 25px Georgia, serif';
+  ctx.fillText(document.title, 35, 150, 440);
+
+  // Body text
+  ctx.font = '20px Georgia, serif';
+  ctx.fillStyle = '#39382f';
+
+  const paragraphs = document.text.split('\n\n');
+  let y = 205;
+
+  for (const paragraph of paragraphs) {
+    const words = paragraph.split(' ');
+    let line = '';
+
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+
+      if (ctx.measureText(test).width > 425) {
+        ctx.fillText(line, 38, y);
+        y += 29;
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+
+    if (line) {
+      ctx.fillText(line, 38, y);
+      y += 29;
+    }
+
+    y += 17;
+  }
+
+  // Small archive marking
+  ctx.save();
+  ctx.translate(390, 565);
+  ctx.rotate(-0.12);
+  ctx.strokeStyle = 'rgba(100,35,28,0.65)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-65, -25, 130, 50);
+  ctx.font = 'bold 19px monospace';
+  ctx.fillStyle = 'rgba(100,35,28,0.7)';
+  ctx.fillText('ARCHIVE', -48, 7);
+  ctx.restore();
+
+  // Handwritten annotation
+  ctx.save();
+  ctx.translate(45, 585);
+  ctx.rotate(-0.045);
+  ctx.font = 'italic 19px cursive';
+  ctx.fillStyle = 'rgba(45,48,65,0.8)';
+  ctx.fillText('Do not distribute.', 0, 0);
+  ctx.restore();
+
+  return new THREE.CanvasTexture(canvas);
+}
+
+// ==========================================
+// LORE SYSTEM
+// ==========================================
 
 export class LoreSystem {
   constructor(scene, camera, renderer, options = {}) {
@@ -69,9 +203,12 @@ export class LoreSystem {
     this.papers = [];
     this.collected = new Set();
 
-    this.interactionDistance = 7;
+    this.interactionDistance = 5;
     this.nearestPaper = null;
     this.isReading = false;
+
+    this.raycaster = new THREE.Raycaster();
+    this.centerScreen = new THREE.Vector2(0, 0);
 
     this.onPrompt = options.onPrompt || (() => {});
     this.onRead = options.onRead || (() => {});
@@ -79,94 +216,66 @@ export class LoreSystem {
     this.createPapers();
   }
 
-  createPaper(document, position) {
+  createPaper(documentData, position) {
     const group = new THREE.Group();
 
-    // Bright paper so it remains visible underwater.
-    const paperMaterial = new THREE.MeshBasicMaterial({
-      color: 0xd8d3bd,
+    const texture = createPaperTexture(documentData);
+
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
       side: THREE.DoubleSide,
     });
 
-    const paper = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.95, 1.2),
-      paperMaterial
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.85, 1.1),
+      material
     );
 
-    group.add(paper);
-
-    // Printed lines.
-    const lineMaterial = new THREE.MeshBasicMaterial({
-      color: 0x353a37,
-      side: THREE.DoubleSide,
-    });
-
-    for (let i = 0; i < 5; i++) {
-      const line = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.62, 0.018),
-        lineMaterial
-      );
-
-      line.position.set(0, 0.32 - i * 0.12, 0.012);
-      group.add(line);
-    }
-
-    // Small research symbol.
-    const symbol = new THREE.Mesh(
-      new THREE.RingGeometry(0.075, 0.11, 24),
-      new THREE.MeshBasicMaterial({
-        color: 0x303a3b,
-        side: THREE.DoubleSide,
-      })
-    );
-
-    symbol.position.set(0, -0.4, 0.014);
-    group.add(symbol);
-
+    group.add(mesh);
     group.position.copy(position);
+
     this.scene.add(group);
 
     this.papers.push({
       group,
-      document,
+      mesh,
+      texture,
+      document: documentData,
       originalY: position.y,
       phase: Math.random() * Math.PI * 2,
-      rotationSpeed: 0.12,
     });
   }
 
   createPapers() {
-    for (const document of this.documents) {
+    for (const documentData of this.documents) {
       const waypoint = WAYPOINTS.find(
-        (w) => w.id === document.waypoint
+        (w) => w.id === documentData.waypoint
       );
 
       if (!waypoint) {
         console.warn(
-          `ABYSSAL: Missing waypoint ${document.waypoint}`
+          `ABYSSAL: Missing waypoint ${documentData.waypoint}`
         );
         continue;
       }
 
-      // Find the direction the player faces at this waypoint.
-      const direction = new THREE.Vector3()
-        .subVectors(waypoint.target, waypoint.pos)
-        .normalize();
+      const position = waypoint.pos.clone();
+      position.x += 2;
+      position.z += 2;
 
-      // Place the paper directly in front of the travel viewpoint.
-      const position = waypoint.pos.clone().add(
-        direction.multiplyScalar(5)
-      );
-
-      this.createPaper(document, position);
+      this.createPaper(documentData, position);
     }
   }
 
   update(deltaTime, playerPosition, elapsedTime = 0) {
     this.nearestPaper = null;
 
-    let closestDistance = this.interactionDistance;
+    if (this.isReading) {
+      this.onPrompt('');
+      return;
+    }
 
+    // Update paper positions and face the camera
     for (const paper of this.papers) {
       if (this.collected.has(paper.document.id)) continue;
 
@@ -174,16 +283,44 @@ export class LoreSystem {
         paper.originalY +
         Math.sin(elapsedTime * 1.2 + paper.phase) * 0.12;
 
-      // Keep the paper facing the player.
-      paper.group.lookAt(playerPosition);
+      paper.group.quaternion.copy(this.camera.quaternion);
+    }
 
-      const distance = playerPosition.distanceTo(
-        paper.group.position
+    // Cast a ray through the exact center of the screen
+    this.scene.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld(true);
+
+    this.raycaster.setFromCamera(
+      this.centerScreen,
+      this.camera
+    );
+
+    this.raycaster.far = this.interactionDistance;
+
+    const availableMeshes = this.papers
+      .filter((paper) => !this.collected.has(paper.document.id))
+      .map((paper) => paper.mesh);
+
+    const hits = this.raycaster.intersectObjects(
+      availableMeshes,
+      false
+    );
+
+    if (hits.length > 0) {
+      const hit = hits[0];
+
+      const paper = this.papers.find(
+        (item) => item.mesh === hit.object
       );
 
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        this.nearestPaper = paper;
+      if (paper) {
+        const distance = playerPosition.distanceTo(
+          paper.group.position
+        );
+
+        if (distance <= this.interactionDistance) {
+          this.nearestPaper = paper;
+        }
       }
     }
 
@@ -195,15 +332,18 @@ export class LoreSystem {
   }
 
   interact() {
+    // Reading is only possible when the center ray is on a paper.
     if (!this.nearestPaper || this.isReading) return;
 
-    const document = this.nearestPaper.document;
+    const documentData = this.nearestPaper.document;
 
-    this.collected.add(document.id);
+    this.collected.add(documentData.id);
     this.nearestPaper.group.visible = false;
 
     this.isReading = true;
-    this.onRead(document);
+    this.onPrompt('');
+
+    this.onRead(documentData);
   }
 
   closeDocument() {
@@ -220,9 +360,7 @@ export class LoreSystem {
       this.scene.remove(paper.group);
 
       paper.group.traverse((object) => {
-        if (object.geometry) {
-          object.geometry.dispose();
-        }
+        if (object.geometry) object.geometry.dispose();
 
         if (object.material) {
           if (Array.isArray(object.material)) {
@@ -232,6 +370,8 @@ export class LoreSystem {
           }
         }
       });
+
+      paper.texture.dispose();
     }
 
     this.papers = [];
