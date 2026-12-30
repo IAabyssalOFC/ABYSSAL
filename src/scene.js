@@ -398,7 +398,7 @@ function updateAtmosphere(dt, simTime) {
   }
 
   const a = ATMO_KEYS[i];
-  const b = ATMO_KEYS[i + 1];
+    const b = ATMO_KEYS[i + 1];
 
   const t = clamp((depth - a.d) / (b.d - a.d), 0, 1);
 
@@ -798,7 +798,7 @@ function dismissWelcome(captureMouse) {
     requestLockSafe();
   }
 
-  updateResumePill();
+    updateResumePill();
 }
 
 function updateResumePill() {
@@ -1598,7 +1598,7 @@ function teleportPlayer(
       veil.classList.remove('active');
       travelling = false;
     }, 70);
-  }, 240);
+      }, 240);
 
   if (label) {
     showToast(
@@ -1997,7 +1997,7 @@ buildMapBase();
 
 const sonarMapCanvas = ui('sonar-map');
 
-function drawSonarMap() {
+function drawSonarMap() {\
   const ctx = sonarMapCanvas.getContext('2d');
   const S = sonarMapCanvas.width;
 
@@ -2398,7 +2398,7 @@ function cycleQuality() {
       : next === 'high'
         ? 'Full coral density, higher resolution & bloom.'
         : 'Optimized balance for smooth underwater exploration.',
-    2600
+        2600
   );
 }
 
@@ -2500,6 +2500,8 @@ const BRG_DIRS = [
 
 function updateHUD() {
   if (currentLevel === 'level1') {
+    document.body.dataset.uiTheme = 'liminal';
+
     ui('depth-val').textContent = '--';
     ui('temp-val').textContent = '--';
     ui('press-val').textContent = '--';
@@ -2550,6 +2552,21 @@ function updateHUD() {
     player.pos.y,
     player.pos.z
   );
+
+  const uiThemeByZone = {
+    reef: 'ocean',
+    twilight: 'deep',
+    glow: 'deep',
+    caves: 'deep',
+    station: 'facility',
+    ruins: 'archive',
+    trench: 'deep',
+    spires: 'deep',
+    gate: 'gate',
+    abyss: 'deep'
+  };
+
+  document.body.dataset.uiTheme = uiThemeByZone[z.id] || 'ocean';
 
   ui('biome-name').textContent = z.name;
   ui('biome-sub').textContent = z.subtitle;
@@ -2797,8 +2814,7 @@ renderer.setAnimationLoop(() => {
     acc += dt;
 
     let steps = 0;
-
-    while (acc >= STEP && steps < 8) {
+        while (acc >= STEP && steps < 8) {
       stepPhysics(STEP);
 
       acc -= STEP;
