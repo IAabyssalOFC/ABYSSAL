@@ -218,7 +218,6 @@ kbd {
   border-radius: 4px; padding: 2px 5px; display: inline-block; width: fit-content;
 }
 .welcome-touch-note { display: none; margin: 12px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
-
 /* Resume pill */
 .resume-pill-wrap { position: fixed; left: 50%; top: calc(92px + var(--safe-top)); transform: translateX(-50%); z-index: 15; }
 .resume-pill {
@@ -407,4 +406,460 @@ kbd {
   .site-visit-btn { min-height: 44px; padding: 0 14px; }
   .help-grid { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px 4px; }
   .help-note { margin: 10px 16px 0; }
+}
+/* ========================================================================
+   ABYSSAL // DEEP SYSTEMS UI REDESIGN
+   Keeps the existing HUD structure and control IDs intact.
+   ======================================================================== */
+
+:root {
+  --cyan: #75eaff;
+  --cyan-soft: rgba(117, 234, 255, 0.28);
+  --cyan-faint: rgba(117, 234, 255, 0.10);
+  --ink: #e1f5f7;
+  --muted: #91aeb5;
+  --panel: rgba(5, 17, 26, 0.72);
+  --panel-strong: rgba(3, 11, 18, 0.94);
+  --amber: #e6b66e;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+}
+
+html, body {
+  background: #020d15;
+  color: var(--ink);
+}
+
+body {
+  transition: background-color 0.8s ease, color 0.5s ease;
+}
+
+#visor-ui::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(120, 220, 235, 0.035) 1px, transparent 1px);
+  background-size: 100% 5px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+}
+
+.visor-corner {
+  width: 34px;
+  height: 34px;
+  border-color: rgba(117, 234, 255, 0.42);
+  filter: drop-shadow(0 0 5px rgba(117, 234, 255, 0.25));
+}
+
+.reticle {
+  width: 4px;
+  height: 4px;
+  background: rgba(210, 250, 255, 0.72);
+  box-shadow: 0 0 12px rgba(117, 234, 255, 0.75);
+}
+
+.hud-panel {
+  border-radius: 4px;
+  border: 1px solid rgba(117, 234, 255, 0.22);
+  background:
+    linear-gradient(135deg, rgba(15, 43, 54, 0.48), transparent 58%),
+    rgba(3, 15, 23, 0.78);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(220, 250, 255, 0.045);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.brand-card {
+  min-width: 250px;
+  padding: 13px 16px 14px;
+  border-left: 2px solid var(--cyan);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+}
+
+.brand-title {
+  font-size: 20px;
+  letter-spacing: 0.34em;
+  text-shadow: 0 0 18px rgba(117, 234, 255, 0.42);
+}
+
+.env-badge {
+  border-radius: 2px;
+  font-size: 8px;
+  letter-spacing: 0.09em;
+  color: var(--cyan);
+  border-color: rgba(117, 234, 255, 0.32);
+  background: rgba(117, 234, 255, 0.055);
+}
+
+.biome-name {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.biome-sub {
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.compass-wrap {
+  border-radius: 3px;
+  border-top: 1px solid rgba(117, 234, 255, 0.3);
+}
+
+.compass-top {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tool-btn {
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 3px;
+  border-color: rgba(117, 234, 255, 0.26);
+  background: rgba(3, 15, 23, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.045);
+}
+
+.tool-btn:hover {
+  background: rgba(15, 53, 65, 0.9);
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(117, 234, 255, 0.12);
+}
+
+.tool-btn.accent {
+  border-radius: 3px;
+  background: rgba(17, 67, 79, 0.7);
+}
+
+.quality-btn {
+  letter-spacing: 0.1em;
+}
+
+.dive-computer {
+  width: 232px;
+  border-radius: 3px;
+  border-left: 2px solid var(--cyan);
+  padding: 13px 15px;
+}
+
+.dc-depth span {
+  font-size: 34px;
+  letter-spacing: -0.06em;
+}
+
+.dc-depth small,
+.dc-grid small,
+.dc-lightbar .lbl {
+  font-size: 8px;
+  letter-spacing: 0.15em;
+}
+
+.dc-grid {
+  gap: 10px;
+}
+
+.dc-grid span {
+  font-size: 14px;
+}
+
+.bar-track {
+  height: 3px;
+  border-radius: 0;
+}
+
+#light-bar-fill {
+  border-radius: 0;
+  background: linear-gradient(90deg, #398fa2, #a5f5ff);
+  box-shadow: 0 0 8px rgba(117, 234, 255, 0.35);
+}
+
+.waypoint-dock {
+  border-radius: 3px;
+  border: 1px solid rgba(117, 234, 255, 0.2);
+  background: rgba(2, 13, 21, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.wp-chip {
+  border-radius: 2px;
+  min-height: 46px;
+  letter-spacing: 0.025em;
+}
+
+.wp-chip.active {
+  border-color: rgba(117, 234, 255, 0.42);
+  background: rgba(117, 234, 255, 0.12);
+}
+
+.dive-hint {
+  border: 1px solid rgba(117, 234, 255, 0.12);
+  border-radius: 3px;
+  background: rgba(2, 13, 21, 0.7);
+  font-size: 9px;
+  letter-spacing: 0.055em;
+}
+
+.welcome-card {
+  border-radius: 5px;
+  border: 1px solid rgba(117, 234, 255, 0.3);
+  border-left: 2px solid var(--cyan);
+  background:
+    linear-gradient(125deg, rgba(14, 47, 58, 0.42), transparent 60%),
+    rgba(2, 12, 20, 0.88);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255,255,255,0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.welcome-overline {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+}
+
+.welcome-card h1 {
+  font-size: 56px;
+  letter-spacing: 0.25em;
+  text-shadow: 0 0 38px rgba(117, 234, 255, 0.34);
+}
+
+.welcome-tagline {
+  max-width: 360px;
+  font-size: 13px;
+  color: #b7d3d9;
+}
+
+.cta-btn, .ghost-btn {
+  border-radius: 3px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.cta-btn {
+  color: #03141c;
+  background: linear-gradient(110deg, #9af2ff, #48c7dc);
+  box-shadow: 0 5px 24px rgba(62, 207, 229, 0.22);
+}
+
+.ghost-btn {
+  background: rgba(117, 234, 255, 0.055);
+  border-color: rgba(117, 234, 255, 0.28);
+}
+
+kbd {
+  border-radius: 2px;
+  border-color: rgba(117, 234, 255, 0.28);
+  background: rgba(117, 234, 255, 0.075);
+}
+
+.resume-pill {
+  border-radius: 3px;
+  background: rgba(3, 15, 23, 0.92);
+  border-color: rgba(117, 234, 255, 0.34);
+  letter-spacing: 0.06em;
+}
+
+.toast {
+  border-radius: 3px;
+  background: rgba(2, 13, 21, 0.94);
+  border-color: rgba(117, 234, 255, 0.36);
+}
+
+.modal-backdrop {
+  background: rgba(0, 7, 12, 0.76);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.modal-sheet {
+  border-radius: 5px;
+  border-color: rgba(117, 234, 255, 0.28);
+  background:
+    linear-gradient(145deg, rgba(12, 38, 48, 0.28), transparent 55%),
+    rgba(2, 11, 18, 0.97);
+}
+
+.modal-head h2 {
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.close-btn, .site-visit-btn {
+  border-radius: 3px;
+}
+
+#sonar-map {
+  border-radius: 3px;
+  background: #031722;
+}
+
+.site-card {
+  border-radius: 3px;
+  background: rgba(117, 234, 255, 0.035);
+}
+
+.site-card-title {
+  font-size: 12px;
+  letter-spacing: 0.035em;
+}
+
+.site-card-blurb {
+  color: #9ebdc4;
+  font-size: 11px;
+}
+
+.help-sheet {
+  border-radius: 5px;
+}
+
+.touch-btn, #joystick-base {
+  border-radius: 4px;
+}
+/* AREA THEMES -----------------------------------------------------------
+   The scene controller sets data-ui-theme as the player moves between areas.
+   Each theme changes the interface mood without changing gameplay controls.
+*/
+
+body[data-ui-theme="ocean"] {
+  --cyan: #75eaff;
+  --muted: #91aeb5;
+  --panel: rgba(5, 17, 26, 0.72);
+}
+
+body[data-ui-theme="deep"] {
+  --cyan: #8ad8c5;
+  --muted: #8daaa4;
+  --panel: rgba(5, 19, 22, 0.78);
+}
+
+body[data-ui-theme="facility"] {
+  --cyan: #e7b66e;
+  --muted: #b6a184;
+  --panel: rgba(24, 19, 13, 0.82);
+  --panel-strong: rgba(15, 12, 9, 0.97);
+}
+
+body[data-ui-theme="facility"] .hud-panel,
+body[data-ui-theme="facility"] .modal-sheet,
+body[data-ui-theme="facility"] .welcome-card {
+  border-color: rgba(231, 182, 110, 0.26);
+  background:
+    linear-gradient(135deg, rgba(80, 55, 28, 0.18), transparent 58%),
+    rgba(16, 15, 13, 0.88);
+}
+
+body[data-ui-theme="facility"] .brand-card,
+body[data-ui-theme="facility"] .dive-computer {
+  border-left-color: #d49c58;
+}
+
+body[data-ui-theme="facility"] .brand-title,
+body[data-ui-theme="facility"] .dc-depth span,
+body[data-ui-theme="facility"] .modal-head h2 {
+  color: #f0dfc2;
+  text-shadow: 0 0 12px rgba(231, 182, 110, 0.15);
+}
+
+body[data-ui-theme="facility"] .tool-btn,
+body[data-ui-theme="facility"] .resume-pill,
+body[data-ui-theme="facility"] .waypoint-dock {
+  border-color: rgba(231, 182, 110, 0.22);
+  background: rgba(22, 18, 13, 0.88);
+}
+
+body[data-ui-theme="facility"] .cta-btn {
+  background: linear-gradient(110deg, #e9c58e, #bd8750);
+  color: #20170d;
+}
+
+body[data-ui-theme="archive"] {
+  --cyan: #b2c6c3;
+  --muted: #899895;
+  --panel: rgba(12, 20, 20, 0.82);
+}
+
+body[data-ui-theme="gate"] {
+  --cyan: #a4a0ff;
+  --muted: #9ba0c5;
+  --panel: rgba(10, 10, 30, 0.82);
+  --panel-strong: rgba(7, 7, 22, 0.97);
+}
+
+body[data-ui-theme="gate"] .hud-panel,
+body[data-ui-theme="gate"] .modal-sheet {
+  border-color: rgba(164, 160, 255, 0.32);
+  box-shadow: 0 0 28px rgba(100, 105, 255, 0.09), 0 12px 34px rgba(0,0,0,0.32);
+}
+
+body[data-ui-theme="gate"] .brand-title {
+  text-shadow: 0 0 18px rgba(164, 160, 255, 0.55);
+}
+
+body[data-ui-theme="liminal"] {
+  --cyan: #b4c4c0;
+  --muted: #929c98;
+  --panel: rgba(15, 17, 16, 0.82);
+  --panel-strong: rgba(9, 11, 10, 0.97);
+}
+
+body[data-ui-theme="liminal"] .hud-panel,
+body[data-ui-theme="liminal"] .modal-sheet,
+body[data-ui-theme="liminal"] .welcome-card {
+  border-color: rgba(190, 199, 190, 0.17);
+  background: rgba(12, 15, 13, 0.88);
+  box-shadow: 0 10px 38px rgba(0,0,0,0.36);
+}
+
+body[data-ui-theme="liminal"] .brand-title {
+  color: #d4d9d2;
+  text-shadow: 0 0 12px rgba(180, 196, 188, 0.13);
+}
+
+body[data-ui-theme="liminal"] .tool-btn,
+body[data-ui-theme="liminal"] .resume-pill,
+body[data-ui-theme="liminal"] .waypoint-dock {
+  border-color: rgba(190, 199, 190, 0.16);
+  background: rgba(10, 13, 11, 0.9);
+}
+
+body[data-ui-theme="liminal"] .cta-btn {
+  background: #c3c9bd;
+  color: #151a16;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .brand-card {
+    min-width: 0;
+    border-left-width: 2px;
+  }
+  .brand-title {
+    font-size: 14px;
+    letter-spacing: 0.2em;
+  }
+  .welcome-card h1 {
+    font-size: 36px;
+  }
+  .visor-corner {
+    width: 19px;
+    height: 19px;
+  }
 }
